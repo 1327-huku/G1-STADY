@@ -2,13 +2,77 @@
 <html lang="ja">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>G1-STADY</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>G1-STADY Card Stack</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            overflow: hidden;
+            /* iOS特有のバウンシング・ハイライトを防止 */
+            overscroll-behavior-y: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        #app {
+            position: absolute;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+        }
+    </style>
 </head>
 <body>
-    <h1>G1-STADY</h1>
-    <!-- JavaScriptファイルの読み込み -->
-    <script src="stack-ui.js"></script>
+    <div id="app"></div>
+
+    <!-- 1. 音声エンジンの読み込み -->
     <script src="stack-audio.js"></script>
+    
+    <!-- 2. UI/物理エンジンの読み込み -->
+    <script src="stack-ui.js"></script>
+
+    <!-- 3. 実行用スクリプト（ダミーデータでテスト表示） -->
+    <script>
+        // カードの表面を作るダミー関数（本来はアプリ側で定義される）
+        if (!window.makeCard) {
+            window.makeCard = function(color) {
+                const div = document.createElement('div');
+                div.style.width = '100%';
+                div.style.height = '100%';
+                div.style.backgroundColor = color || '#333';
+                div.style.borderRadius = 'min(4.5cqw, 15px)';
+                div.style.border = '2px solid #aaa';
+                div.style.boxSizing = 'border-box';
+                div.style.display = 'flex';
+                div.style.alignItems = 'center';
+                div.style.justifyContent = 'center';
+                div.style.color = '#fff';
+                div.style.fontSize = '24px';
+                div.style.fontWeight = 'bold';
+                div.innerText = 'CARD';
+                return div;
+            };
+        }
+
+        // ページ読み込み完了時に10連カードスタックを起動
+        window.addEventListener('DOMContentLoaded', () => {
+            // テスト用の10枚のカードデータ
+            const dummyResults = [
+                { c: '#ff4444' }, { c: '#44ff44' }, { c: '#4444ff' },
+                { c: '#ffff44' }, { c: '#ff44ff' }, { c: '#44ffff' },
+                { c: '#ff8844' }, { c: '#8844ff' }, { c: '#44ff88' },
+                { c: '#ffffff' }
+            ];
+
+            // CardStack.run を実行（UI構築とアニメーション開始）
+            if (window.CardStack && typeof window.CardStack.run === 'function') {
+                window.CardStack.run(dummyResults).then(() => {
+                    console.log('All cards drawn!');
+                });
+            } else {
+                console.error('CardStack is not defined. Ensure stack-ui.js is loaded properly.');
+            }
+        });
+    </script>
 </body>
 </html>
